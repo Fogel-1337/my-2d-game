@@ -1,6 +1,7 @@
 package main;
 
 import entity.Player;
+import object.SuperObject;
 import tile.TileManager;
 
 import javax.swing.*;
@@ -18,13 +19,23 @@ public class GamePanel extends JPanel implements Runnable{
     public final int screenWidth = tileSize  * maxScreenCol;// 768 pixels
     public final int screenHeight = tileSize * maxScreenRow;// 576 pixels
 
+    // WORLD SETTINGS
+    public final int maxWorldCol = 50;
+    public final int maxWorldRow = 50;
+    public final int worldWidth = tileSize * maxWorldCol;
+    public final int worldHeight = tileSize * maxWorldRow;
+
     // FPS
     int FPS = 60;
 
     TileManager tileM = new TileManager(this);
     KeyHandler keyH = new KeyHandler();
     Thread gameThread;
-    Player player = new Player(this,keyH);
+    public CollisionChecker cChecker = new CollisionChecker(this);
+    public AssetSetter aSetter = new AssetSetter(this);
+    public Player player = new Player(this,keyH);
+    public SuperObject obj[] = new SuperObject[10];
+
 
     public GamePanel() {
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -34,49 +45,18 @@ public class GamePanel extends JPanel implements Runnable{
         this.setFocusable(true);
     }
 
+    public void setupGame() {
+
+        aSetter.setObject();
+    }
+
     public void startGameThread() {
         gameThread = new Thread(this);
         gameThread.start();
     }
 
     @Override
-    /*public void run() {
 
-        double drawInterval = 1000000000 / FPS; // 0.01666 seconds
-        double nextDrawTime = System.nanoTime() + drawInterval;
-        long timer = 0;
-        int  drawCount =  0;
-
-        while (gameThread != null) {
-
-
-            // 1 UPDATE: update information such as character positions
-            update();
-
-
-            // 2 DRAW: draw the screen with th updated information
-            repaint();
-
-
-            try {
-                double remainingTime = nextDrawTime - System.nanoTime();
-                remainingTime = remainingTime / 1000000;
-
-                if(remainingTime < 0) {
-                    remainingTime = 0;
-                }
-
-                Thread.sleep((long) remainingTime);
-
-                nextDrawTime += drawInterval;
-
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
-
-    }
-    */
     public void run() {
 
         double drawInterval = 1000000000/FPS;
@@ -119,9 +99,16 @@ public class GamePanel extends JPanel implements Runnable{
         super.paintComponent(g);
 
         Graphics2D  g2 = (Graphics2D)g;
-
+// Tile
         tileM.draw(g2);
+ // Object
+        for(int i = 0; i < obj.length; i++){
+            if(obj[i] !=null) {
+                obj[i].draw(g2, this);
+            }
 
+        }
+//Player
         player.draw(g2);
 
         g2.dispose();
