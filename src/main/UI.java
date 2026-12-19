@@ -24,7 +24,7 @@ public class UI {
 
         Palatino_Linotype_40 = new Font("Palatino Linotype", Font.BOLD, 20);
         Palatino_Linotype_50 = new Font("Palatino Linotype", Font.BOLD, 50);
-        OBJ_Key key = new OBJ_Key();
+        OBJ_Key key = new OBJ_Key(gp);
         keyImage = key.image;
     }
 
